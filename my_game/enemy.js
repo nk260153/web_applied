@@ -11,18 +11,38 @@ enemies.push(createEnemy(200, 80));
 enemies.push(createEnemy(380, -120));
 enemies.push(createEnemy(540, 60));
 
+// 見張りの敵を作る
+const guard = createEnemy(300, 80);
+guard.type = "guard";
+guard.startX = guard.x;
+enemies.push(guard);
+
 // ③ 動かす：配列の敵を1体ずつ取り出して、同じ処理をする
 function updateEnemies(dt) {
   for (const enemy of enemies) {
     enemy.x = enemy.x + enemy.vx * dt;
-    // 端を越えたら、位置を戻して、向きを反対に（５-４の跳ね返り）
-    if (enemy.x < 0) {
-      enemy.x = 0;
-      enemy.vx = -enemy.vx;
-    }
-    if (enemy.x + enemy.w > canvas.width) {
-      enemy.x = canvas.width - enemy.w;
-      enemy.vx = -enemy.vx;
+    // 見張りの敵は生まれた場所から80pxだけ動く
+    if (enemy.type === "guard") {
+
+      if (enemy.x < enemy.startX - 80) {
+        enemy.x = enemy.startX - 80;
+        enemy.vx = Math.abs(enemy.vx);
+      }
+
+      if (enemy.x > enemy.startX + 80) {
+        enemy.x = enemy.startX + 80;
+        enemy.vx = -Math.abs(enemy.vx);
+      }
+    } else {
+      // 端を越えたら、位置を戻して、向きを反対に（５-４の跳ね返り）
+      if (enemy.x < 0) {
+        enemy.x = 0;
+        enemy.vx = -enemy.vx;
+      }
+      if (enemy.x + enemy.w > canvas.width) {
+        enemy.x = canvas.width - enemy.w;
+        enemy.vx = -enemy.vx;
+      }
     }
   }
 }
@@ -41,8 +61,12 @@ function collideWithEnemies(prevBottom) {
 
 // ④ 描く：配列の敵を1体ずつ取り出して描く
 function drawEnemies() {
-  ctx.fillStyle = "#ff6b6b";
   for (const enemy of enemies) {
+    if (enemy.type === "guard") {
+      ctx.fillStyle = "#ffd166";
+    } else {
+      ctx.fillStyle = "#ff6b6b";
+    }
     ctx.fillRect(enemy.x, enemy.y, enemy.w, enemy.h);
   }
   ctx.fillStyle = "#e8eeff";
