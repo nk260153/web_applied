@@ -81,8 +81,29 @@ function collideWithEnemies(prevBottom) {
   for (const enemy of enemies) {
     if (aabb(player, enemy) && prevBottom <= enemy.y && player.vy > 0) {
       enemy.alive = false;            // 倒した（状態を書き換える）
-      player.vy = -JUMP_SPEED / 2;    // 踏んだら、少し跳ねる
-      score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
+      // player.vy = -JUMP_SPEED / 2;    // 踏んだら、少し跳ねる
+      // score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
+      // 連続で踏んだ場合は2点
+      if (player.steppedEnemy) {
+        score += 2;
+      } else {
+        score += 1;
+      }
+
+      // 敵を踏んだ記録
+      player.steppedEnemy = true;
+
+      // ジャンプ回数を1回増やす（最大2回）
+      player.jumpsLeft = Math.min(
+        MAX_JUMPS,
+        player.jumpsLeft + 1
+      );
+
+      // 踏んだときに跳ねる
+      player.vy = -JUMP_SPEED / 2;
+
+      // 複数の敵に同時に反応しない
+      break;
     } else if (aabb(player, enemy) && player.hitTimer <= 0) {
       player.hp = player.hp - 1;      // 横から当たった：HP を減らす（★ player.js の値を書き換える）
       player.hitTimer = HIT_TIME;     // しばらく当たらない  

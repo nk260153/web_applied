@@ -7,6 +7,7 @@ let score = 0;             // 点数
 function resetGame() {
   resetPlayer();
   resetEnemies();
+  resetPickups();
   score = 0;
 }
  
@@ -47,6 +48,8 @@ function update(dt) {
   spawnEnemies(dt);
   updateEnemies(dt);
   collideWithEnemies(prevBottom);
+  // 回復アイテム
+  updatePickups(dt);
   if (player.hp <= 0) {
     gameState = "gameover";
   }
@@ -79,11 +82,12 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawStage();
   if (gameState === "title") {
-    drawMessage("my game", "Enter かクリックで始める");
+    drawMessage("COMBO STOMPER", "Enter かクリックで始める");
     drawAim();
     return;                 // タイトルでは、敵とプレイヤーは描かない
   }
   drawEnemies();
+  drawPickups();
   drawPlayer();
   drawHud();
   if (gameState === "pause") {

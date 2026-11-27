@@ -9,7 +9,7 @@ const MAX_HP = 3;             // HP の最大
 const HIT_TIME = 1;           // 当たってから、当たらない時間（秒）
 
 // キャラ：位置（左上）・大きさ・縦の速さ vy（下が＋）
-const player = { x: 80, y: 20, w: 32, h: 32, vx: 0, vy: 0, isGrounded: false, jumpsLeft: MAX_JUMPS, state: "idle", frameIndex: 0, frameTimer: 0, facing: 1, hp: MAX_HP, hitTimer: 0 };
+const player = { x: 80, y: 20, w: 32, h: 32, vx: 0, vy: 0, isGrounded: false, jumpsLeft: MAX_JUMPS, state: "idle", frameIndex: 0, frameTimer: 0, facing: 1, hp: MAX_HP, hitTimer: 0, steppedEnemy: false };
 // 最初の値に戻す（★ main.js の resetGame から呼ばれる）
 function resetPlayer() {
   player.x = 80;
@@ -19,6 +19,7 @@ function resetPlayer() {
   player.jumpsLeft = MAX_JUMPS;
   player.hp = MAX_HP;
   player.hitTimer = 0;
+  player.steppedEnemy = false;
 }
 // 状態ごとの色
 const STATE_COLORS = { idle: "#7ef5e1", run: "#6dd3ff", jump: "#ffd166", fall: "#ff9999" };
@@ -55,6 +56,8 @@ function collideWithFloor() {
     player.vy = 0;                       // 縦の速さを 0 にする
     player.isGrounded = true;    // 床の上にいる
     player.jumpsLeft = MAX_JUMPS;   // 着地したら、跳べる回数を元に戻す
+    // 着地したらコンボをリセット
+    player.steppedEnemy = false;
   } else {
     player.isGrounded = false;   // 空中にいる
   }
