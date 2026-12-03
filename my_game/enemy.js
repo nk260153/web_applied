@@ -5,7 +5,7 @@ function createEnemy(x, vx) {
   return { x: x, y: floor.y - 32, w: 32, h: 32, vx: vx, alive: true };
 }
 
-const MAX_ENEMIES = 6;   // 敵は、同時にこの数まで
+const MAX_ENEMIES = 10;   // 敵は、同時にこの数まで
  
 // ② 入れる：敵をまとめて入れる配列（７-６で入れ直すので let）
 let enemies = [];
@@ -42,7 +42,7 @@ function spawnEnemies(dt) {
       }
     }
     spawnTimer = 0;
-    nextSpawn = 1 + Math.random() * 2;   // 次は 1〜3 秒のどれか
+    nextSpawn = Math.random() * 2;   // 次は 1〜3 秒のどれか
   }
 }
 
@@ -85,7 +85,7 @@ function collideWithEnemies(prevBottom) {
       // score = score + 1;              // 点数を足す（★ main.js の score を書き換える）
       // 連続で踏んだ場合は2点
       if (player.steppedEnemy) {
-        score += 2;
+        score += 3;
       } else {
         score += 1;
       }
@@ -100,7 +100,7 @@ function collideWithEnemies(prevBottom) {
       );
 
       // 踏んだときに跳ねる
-      player.vy = -JUMP_SPEED / 2;
+      player.vy = -JUMP_SPEED;
 
       // 複数の敵に同時に反応しない
       break;
