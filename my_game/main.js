@@ -7,6 +7,7 @@ let score = 0;             // 点数
 function resetGame() {
   resetPlayer();
   resetEnemies();
+  resetBars();               // ９-５
   resetPickups();
   score = 0;
 }
@@ -48,6 +49,8 @@ function update(dt) {
   spawnEnemies(dt);
   updateEnemies(dt);
   collideWithEnemies(prevBottom);
+  updateBars(dt);           // ９-５
+  collideWithBars();        // ９-５
   // 回復アイテム
   updatePickups(dt);
   if (player.hp <= 0) {
@@ -87,6 +90,7 @@ function draw() {
     return;                 // タイトルでは、敵とプレイヤーは描かない
   }
   drawEnemies();
+  drawBars();               // ９-５
   drawPickups();
   drawPlayer();
   drawHud();
