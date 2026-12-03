@@ -1,8 +1,8 @@
 // 敵：作る・入れる・動かす・描く（足すものの形）
 
 // ① 作る：敵を1体作って返す関数（呼ぶたびに、新しい敵が1体できる）
-function createEnemy(x, vx) {
-  return { x: x, y: floor.y - 32, w: 32, h: 32, vx: vx, alive: true };
+function createEnemy(x, vx, y = floor.y - 32) {
+  return { x: x, y: y, w: 32, h: 32, vx: vx, alive: true };
 }
 
 const MAX_ENEMIES = 10;   // 敵は、同時にこの数まで
@@ -34,11 +34,13 @@ function spawnEnemies(dt) {
   spawnTimer = spawnTimer + dt;
   if (spawnTimer >= nextSpawn) {
     if (enemies.length < MAX_ENEMIES) {
+      const spawnY = floor.y - 32 - Math.random() * 100;
+
       // 左の端か右の端か、くじで決める
       if (Math.random() < 0.5) {
-        enemies.push(createEnemy(0, 100));                    // 左の端から、右へ
+        enemies.push(createEnemy(0, 100, spawnY));                    // 左の端から、右へ
       } else {
-        enemies.push(createEnemy(canvas.width - 32, -100));   // 右の端から、左へ
+        enemies.push(createEnemy(canvas.width - 32, -100, spawnY));   // 右の端から、左へ
       }
     }
     spawnTimer = 0;
