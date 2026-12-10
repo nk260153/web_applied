@@ -8,6 +8,7 @@ function resetGame() {
   resetPlayer();
   resetEnemies();
   resetBars();               // ９-５
+  resetBullets();            // １０-５
   resetPickups();
   score = 0;
 }
@@ -51,6 +52,8 @@ function update(dt) {
   collideWithEnemies(prevBottom);
   updateBars(dt);           // ９-５
   collideWithBars();        // ９-５
+  updateBullets(dt);        // １０-５
+  collideBullets();         // １０-５
   // 回復アイテム
   updatePickups(dt);
   if (player.hp <= 0) {
@@ -94,6 +97,7 @@ function draw() {
   drawPickups();
   drawPlayer();
   drawCannon();             // ９-６
+  drawBullets();            // １０-５
   drawHud();
   if (gameState === "pause") {
     drawMessage("PAUSE", "P でつづける");
