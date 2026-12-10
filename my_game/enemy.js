@@ -25,6 +25,15 @@ function resetEnemies() {
   guard.startX = guard.x;
   enemies.push(guard);
 
+  // 波のように動くの敵
+  const waveEnemy = createEnemy(100, 100, 180);
+  waveEnemy.type = "wave";
+  waveEnemy.baseY = waveEnemy.y;
+  waveEnemy.time = 0;
+  waveEnemy.amplitude = 45;
+  waveEnemy.frequency = 3;
+  enemies.push(waveEnemy);
+
   spawnTimer = 0;
   nextSpawn = 2;
 }
@@ -52,6 +61,14 @@ function spawnEnemies(dt) {
 function updateEnemies(dt) {
   for (const enemy of enemies) {
     enemy.x = enemy.x + enemy.vx * dt;
+    // 波のように上下に動く敵
+    if (enemy.type === "wave") {
+      enemy.time += dt;
+
+      enemy.y = enemy.baseY +
+        Math.sin(enemy.time * enemy.frequency) *
+        enemy.amplitude;
+    }
     // 見張りの敵は生まれた場所から80pxだけ動く
     if (enemy.type === "guard") {
 
@@ -120,6 +137,8 @@ function drawEnemies() {
   for (const enemy of enemies) {
     if (enemy.type === "guard") {
       ctx.fillStyle = "#ffd166";
+    } else if (enemy.type === "wave") {
+  ctx.fillStyle = "#38bdf8";
     } else {
       ctx.fillStyle = "#ff6b6b";
     }
