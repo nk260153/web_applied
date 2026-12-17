@@ -48,6 +48,7 @@ function update(dt) {
   }
   const prevBottom = player.y + player.h;   // 動かす前（前の回）の、プレイヤーの下の辺
   updatePlayer(dt);
+  updateCamera();           // １１-５  
   spawnEnemies(dt);
   updateEnemies(dt);
   collideWithEnemies(prevBottom);
@@ -90,20 +91,27 @@ function drawHud() {
 // 役割ごとの「描く」関数を呼ぶ
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();                    // ここから下は、ステージの位置で描く（１１-５）
+  ctx.translate(-camera.x, 0);
   drawStage();
+  if (gameState !== "title") {
+    drawEnemies();
+    drawBars();               // ９-５
+    drawChasers();            // １０-６
+    drawPickups();
+    drawPlayer();
+    drawCannon();             // ９-６
+    drawBullets();            // １０-５
+    drawSparks();
+  }
+  ctx.restore();                 // ここから下は、画面の位置で描く（１１-５）
+
   if (gameState === "title") {
     drawMessage("COMBO STOMPER", "Enter かクリックで始める");
     drawAim();
     return;                 // タイトルでは、敵とプレイヤーは描かない
   }
-  drawEnemies();
-  drawBars();               // ９-５
-  drawChasers();            // １０-６
-  drawPickups();
-  drawPlayer();
-  drawCannon();             // ９-６
-  drawBullets();            // １０-５
-  drawSparks();
   drawHud();
   if (gameState === "pause") {
     drawMessage("PAUSE", "P でつづける");

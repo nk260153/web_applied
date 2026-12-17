@@ -50,19 +50,37 @@ document.addEventListener("keyup", (e) => {
   keys[e.code] = false;
 });
 
-// 床とぶつかったら、位置を戻して、速さを決める
-function collideWithFloor() {
-  if (player.y + player.h > floor.y) {   // キャラの下の辺（y + h）が、床の上の辺より下に来たら
-    player.y = floor.y - player.h;       // 位置を床の上に戻す
-    player.vy = 0;                       // 縦の速さを 0 にする
-    player.isGrounded = true;    // 床の上にいる
-    player.jumpsLeft = MAX_JUMPS;   // 着地したら、跳べる回数を元に戻す
-    // 着地したらコンボをリセット
-    player.steppedEnemy = false;
-  } else {
-    player.isGrounded = false;   // 空中にいる
+// 横に動いてブロックと重なったら、横だけ戻す（１１-５・１１-２と同じ）
+function collideX() {
+  for (const b of blocksOf()) {
+    if (aabb(player, b)) {
+      if (player.vx > 0) {
+        player.x = b.x - player.w;     // 右へ動いていた：ブロックの左に戻す
+      } else if (player.vx < 0) {
+        player.x = b.x + b.w;          // 左へ動いていた：ブロックの右に戻す
+      }
+    }
   }
 }
+ 
+// 縦に動いてブロックと重なったら、縦だけ戻して、速さを決める（１１-５・１１-２と同じ）
+function collideY() {
+  player.isGrounded = false;
+  for (const b of blocksOf()) {
+    if (aabb(player, b)) {
+      if (player.vy > 0) {
+        player.y = b.y - player.h;     // 落ちていた：ブロックの上に乗せる
+        player.vy = 0;
+        player.isGrounded = true;
+        player.jumpsLeft = MAX_JUMPS;  // 2段ジャンプの回数を戻す（６-６）
+      } else if (player.vy < 0) {
+        player.y = b.y + b.h;          // 上がっていた：ブロックの下に戻す
+        player.vy = 0;
+      }
+    }
+  }
+}
+
 
 // 状態を決める関数（状態を決めるのは、この関数だけ）
 function decideState() {
@@ -89,6 +107,7 @@ function updatePlayer(dt) {
     player.vx = -MOVE_SPEED;
   }
   player.x = player.x + player.vx * dt;
+  collideX();                         // １１-５
 
    // 向き：動いているときだけ変える（止まったら、最後の向きのまま）
   if (player.vx > 0) {
@@ -101,7 +120,7 @@ function updatePlayer(dt) {
   const g = player.vy > 0 ? GRAVITY * FALL_GRAVITY_RATE : GRAVITY;
   player.vy = player.vy + g * dt;    // ① 加速度が、速さを変える
   player.y = player.y + player.vy * dt;    // ② 速さが、位置を変える（５-４と同じ）
-  collideWithFloor();    // ← update の最後に足す
+  collideY();                         // １１-５
 
   // player.state = decideState();   // 動かし終わったら、今の状態を決める
   // 動かし終わったら、今の状態を決める。状態が変わったら、コマを最初に戻す
@@ -127,7 +146,8 @@ function updatePlayer(dt) {
   // 照準の向き：プレイヤーの中心から見たマウスの角度（９-６）
   const pcx = player.x + player.w / 2;
   const pcy = player.y + player.h / 2;
-  player.aim = Math.atan2(mouse.y - pcy, mouse.x - pcx);   // y の差が先
+  // マウスは画面の位置なので、camera.x を足してステージの位置にする（１１-５）
+  player.aim = Math.atan2(mouse.y - pcy, mouse.x + camera.x - pcx);   // y の差が先
 }
 
 // プレイヤーを描く（★ main.js の draw から呼ばれる）

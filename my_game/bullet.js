@@ -112,8 +112,8 @@ function updateBullets(dt) {
       }
     }
 
-    if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
-      b.alive = false;   // 画面の外
+    if (b.x < camera.x - 20 || b.x > camera.x + canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
+      b.alive = false;   // 画面の外（横はカメラから見る）（１１-５）
     }
   }
   bullets = bullets.filter((b) => b.alive);
@@ -132,7 +132,7 @@ function collideBullets() {
           enemy.x + enemy.w / 2,
           enemy.y + enemy.h / 2
         );
-        
+
         score = score + 1;       // ★ main.js の値を書き換える
       }
     }
