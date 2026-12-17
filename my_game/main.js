@@ -55,6 +55,7 @@ function update(dt) {
   collideWithBars();        // ９-５
   updateBullets(dt);        // １０-５
   collideBullets();         // １０-５
+  updateSparks(dt);
   updateChasers(dt);        // １０-６
   collideWithChasers();     // １０-６
   // 回復アイテム
@@ -102,6 +103,7 @@ function draw() {
   drawPlayer();
   drawCannon();             // ９-６
   drawBullets();            // １０-５
+  drawSparks();
   drawHud();
   if (gameState === "pause") {
     drawMessage("PAUSE", "P でつづける");

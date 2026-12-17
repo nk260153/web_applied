@@ -7,6 +7,46 @@ const BULLET_SPEED = 500;     // 弾の速さ（px/秒）
 const BULLET_SIZE = 8;
 const SHOOT_TIME = 0.25;      // 次に撃てるまでの時間（秒）
 
+// 火花のデータ
+let sparks = [];
+
+// 火花を作る
+function createSparks(x, y) {
+  for (let i = 0; i < 8; i++) {
+    const angle = Math.PI * 2 * i / 8;
+
+    sparks.push({
+      x: x,
+      y: y,
+      vx: Math.cos(angle) * 150,
+      vy: Math.sin(angle) * 150,
+      life: 0.3
+    });
+  }
+}
+
+// 火花を動かす
+function updateSparks(dt) {
+  for (const s of sparks) {
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    s.life -= dt;
+  }
+
+  sparks = sparks.filter(s => s.life > 0);
+}
+
+// 火花を描く
+function drawSparks() {
+  ctx.fillStyle = "#ffd166";
+
+  for (const s of sparks) {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
 // ① 作る：中心の位置と、向き（角度）から弾を作る
 function createBullet(cx, cy, angle) {
   return {
@@ -16,7 +56,8 @@ function createBullet(cx, cy, angle) {
     h: BULLET_SIZE,
     vx: Math.cos(angle) * BULLET_SPEED,   // 向き（長さ1）× 速さ
     vy: Math.sin(angle) * BULLET_SPEED,
-    alive: true
+    alive: true,
+    bounced: false
   };
 }
 
@@ -27,6 +68,7 @@ let shootTimer = 0;   // 次に撃てるまでの残り時間（タイマーの�
 // 最初の値（★ main.js の resetGame から呼ばれる）
 function resetBullets() {
   bullets = [];
+  sparks = [];
   shootTimer = 0;
 }
 
@@ -58,6 +100,18 @@ function updateBullets(dt) {
   for (const b of bullets) {
     b.x = b.x + b.vx * dt;
     b.y = b.y + b.vy * dt;
+
+    // 壁に1回だけ跳ね返る
+    if (!b.bounced) {
+      if (b.x < 0 || b.x + b.w > canvas.width) {
+        b.vx = -b.vx;
+        b.bounced = true;
+      } else if (b.y < 0 || b.y + b.h > canvas.height) {
+        b.vy = -b.vy;
+        b.bounced = true;
+      }
+    }
+
     if (b.x < -20 || b.x > canvas.width + 20 || b.y < -20 || b.y > canvas.height + 20) {
       b.alive = false;   // 画面の外
     }
@@ -72,6 +126,13 @@ function collideBullets() {
       if (b.alive && enemy.alive && aabb(b, enemy)) {
         b.alive = false;
         enemy.alive = false;     // ★ enemy.js の敵を書き換える
+
+        // 敵の中心に火花を出す
+        createSparks(
+          enemy.x + enemy.w / 2,
+          enemy.y + enemy.h / 2
+        );
+        
         score = score + 1;       // ★ main.js の値を書き換える
       }
     }
