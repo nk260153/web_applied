@@ -103,7 +103,7 @@ function updateBullets(dt) {
 
     // 壁に1回だけ跳ね返る
     if (!b.bounced) {
-      if (b.x < 0 || b.x + b.w > canvas.width) {
+      if (b.x < 0 || b.x + b.w > camera.x + canvas.width) {
         b.vx = -b.vx;
         b.bounced = true;
       } else if (b.y < 0 || b.y + b.h > canvas.height) {
